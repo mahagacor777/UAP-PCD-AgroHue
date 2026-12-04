@@ -162,13 +162,4 @@ agrohue-uap/
 4. Kembalikan ke **Hasil Lengkap**, lalu geser **Ambang Tepi Sobel** untuk mengamati pemisahan kontur luar (hijau) dan anomali permukaan (merah) serta perubahan **Indeks Cacat Permukaan** pada Kartu Hasil Analisis.
 5. Tekan **↺ Reset** untuk memastikan citra output dan seluruh parameter kembali ke kondisi awal unggahan.
 
-### Ketentuan Tim & Format Pengumpulan UAP PCD 2026
-- **Pembagian Tim (4–5 Mahasiswa):**
-  - *UI/UX & Core Pipeline:* `index.html`, `css/style.css`, `imageBuffer.js`, `pipeline.js`, fitur Upload & Reset.
-  - *Segmentasi HSV & Pra-pemrosesan:* `hsvSegmentation.js`, `preprocessing.js`.
-  - *Morfologi Citra:* `morphology.js` (Erosion, Dilation, Opening, Closing, SE).
-  - *Deteksi Tepi Sobel & Histogram:* `edgeSobel.js`, `histogram.js`.
-  - *QA Testing, Dokumentasi PDF & Video Demo:* Uji sampel citra, penyusunan laporan PDF, dan koordinasi video demo YouTube (**10–15 menit**, menampilkan *webcam* dan suara seluruh anggota).
-- **Format Arsip Pengumpulan:**
-  - Nama file ZIP: `UAP_PCD2026_[Kelas]_[NamaKelompok].zip` *(Contoh: `UAP_PCD2026_KelasA_Kelompok03.zip`)*.
-  - Isi arsip: Seluruh *source code* (`index.html`, `README.md`, `css/`, `js/`, `assets/samples/`) beserta **1 dokumen PDF** (Judul Proyek & Studi Kasus, Daftar Nama & NPM beserta rincian tugas, Link Video Demo YouTube, dan *Screenshot* aplikasi saat dijalankan).
+
