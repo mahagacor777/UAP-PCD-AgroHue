@@ -2,6 +2,14 @@
 
 Aplikasi web interaktif untuk analisis tingkat kematangan dan kualitas permukaan buah menggunakan pengolahan citra digital murni berbasis piksel. Proyek ini dikembangkan sebagai pemenuhan **Ujian Akhir Praktikum (UAP) Pengolahan Citra Digital (PCD) 2026**.
 
+Proyek ini disusun oleh :
+Kineta Adria Candra Kinanti - 2517051015
+Talitha Reva Nabila- 2517051020
+Chalilaika Novikri - 2517051026
+Nabil Muhammad Shandy - 2517051032
+Jilan Khafi Dalal - 2517051048
+
+
 ---
 
 ## 1. Gambaran Umum Proyek & Konteks UAP
