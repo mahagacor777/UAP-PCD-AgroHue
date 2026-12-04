@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroHue — Detektor Kematangan Buah &amp; Kualitas Permukaan</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       HEADER APLIKASI
+       ============================================================ -->
+  <header class="app-header">
+    <h1>🍎 AgroHue</h1>
+    <p class="subtitle">
+      Detektor Kematangan Buah &amp; Kualitas Permukaan —
+      Segmentasi HSV → Morfologi Citra → Pelacakan Tepi Sobel → Analisis Histogram
+    </p>
+    <p class="badge">UAP Pengolahan Citra Digital 2026 </p>
+  </header>
+
+  <!-- ============================================================
+       TOOLBAR UTAMA: Upload, Reset, Mode Tampilan
+       ============================================================ -->
+  <section class="toolbar">
+    <div class="toolbar-group">
+      <label for="fileInput" class="btn btn-primary">📁 Unggah Citra (PNG / JPG / JPEG)</label>
+      <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg" hidden />
+      <button id="btnReset" class="btn btn-danger" disabled>↺ Reset</button>
+    </div>
+    <div class="toolbar-group">
+      <label for="displayMode" class="toolbar-label">Mode Tampilan Output:</label>
+      <select id="displayMode" disabled>
+        <option value="full">Hasil Lengkap (Segmentasi + Morfologi + Overlay Tepi Sobel)</option>
+        <option value="mask">Hanya Mask Biner HSV</option>
+        <option value="morph">Mask Setelah Morfologi (Opening/Closing)</option>
+        <option value="edges">Peta Tepi Sobel (Edge Map)</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       AREA PERBANDINGAN 2 CANVAS (SIDE-BY-SIDE)
+       ============================================================ -->
+  <section class="canvas-compare">
+    <div class="canvas-card">
+      <h2>Canvas 1 — Citra Asli (Input)</h2>
+      <canvas id="inputCanvas" width="600" height="400"></canvas>
+      <p class="canvas-info">Resolusi: <span id="inputRes">–</span></p>
+    </div>
+    <div class="canvas-card">
+      <h2>Canvas 2 — Citra Hasil (Output)</h2>
+      <canvas id="outputCanvas" width="600" height="400"></canvas>
+      <p class="canvas-info">Status: <span id="outputStatus">Menunggu citra diunggah…</span></p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PANEL KONTROL PARAMETER INTERAKTIF
+       ============================================================ -->
+  <section class="controls-grid">
+
+    <!-- Modul 1: Segmentasi HSV -->
+    <div class="control-card">
+      <h3>🎨 Modul 1 — Segmentasi Warna HSV</h3>
+      <label for="ripenessPreset" class="control-label">Preset Kematangan:</label>
+      <select id="ripenessPreset" disabled>
+        <option value="mentah">Mentah (Hijau)</option>
+        <option value="setengah">Setengah Matang (Kuning/Jingga)</option>
+        <option value="matang" selected>Matang (Merah/Oranye Tua)</option>
+        <option value="custom">Custom (Manual)</option>
+      </select>
+
+      <div class="slider-row"><label>H Min <span class="slider-val" id="valHMin">345</span></label>
+        <input type="range" id="hMin" min="0" max="360" value="345" disabled /></div>
+      <div class="slider-row"><label>H Max <span class="slider-val" id="valHMax">25</span></label>
+        <input type="range" id="hMax" min="0" max="360" value="25" disabled /></div>
+      <div class="slider-row"><label>S Min <span class="slider-val" id="valSMin">40</span></label>
+        <input type="range" id="sMin" min="0" max="100" value="40" disabled /></div>
+      <div class="slider-row"><label>S Max <span class="slider-val" id="valSMax">100</span></label>
+        <input type="range" id="sMax" min="0" max="100" value="100" disabled /></div>
+      <div class="slider-row"><label>V Min <span class="slider-val" id="valVMin">25</span></label>
+        <input type="range" id="vMin" min="0" max="100" value="25" disabled /></div>
+      <div class="slider-row"><label>V Max <span class="slider-val" id="valVMax">100</span></label>
+        <input type="range" id="vMax" min="0" max="100" value="100" disabled /></div>
+    </div>
+
+    <!-- Modul 2: Morfologi Citra -->
+    <div class="control-card">
+      <h3>🧱 Modul 2 — Morfologi Citra</h3>
+      <label for="seType" class="control-label">Structuring Element (SE):</label>
+      <select id="seType" disabled>
+        <option value="3x3-square" selected>3x3 Square</option>
+        <option value="3x3-cross">3x3 Cross</option>
+        <option value="5x5-square">5x5 Square</option>
+      </select>
+
+      <div class="toggle-row">
+        <label><input type="checkbox" id="chkOpening" checked disabled /> Opening (Erosi → Dilasi, hapus noise bintik)</label>
+      </div>
+      <div class="toggle-row">
+        <label><input type="checkbox" id="chkClosing" checked disabled /> Closing (Dilasi → Erosi, tutup lubang objek)</label>
+      </div>
+    </div>
+
+    <!-- Modul 3 & 4: Sobel + Pra-pemrosesan -->
+    <div class="control-card">
+      <h3>📐 Modul 3 &amp; 4 — Tepi Sobel &amp; Perbaikan Citra</h3>
+      <div class="slider-row">
+        <label>Ambang Tepi Sobel <span class="slider-val" id="valEdgeThreshold">80</span></label>
+        <input type="range" id="edgeThreshold" min="20" max="200" value="80" disabled />
+      </div>
+      <label for="preprocessMode" class="control-label">Pra-pemrosesan:</label>
+      <select id="preprocessMode" disabled>
+        <option value="none" selected>Normal (Tanpa Perbaikan)</option>
+        <option value="stretch">Contrast Stretching</option>
+        <option value="gamma08">Gamma Correction (γ = 0.8)</option>
+        <option value="gamma14">Gamma Correction (γ = 1.4)</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PANEL INFORMASI TEKNIS
+       ============================================================ -->
+  <section class="info-grid">
+
+    <!-- Histogram Input & Output -->
+    <div class="info-card">
+      <h3>📊 Histogram Citra Input</h3>
+      <canvas id="histInputCanvas" width="280" height="160"></canvas>
+    </div>
+    <div class="info-card">
+      <h3>📊 Histogram Citra Output</h3>
+      <canvas id="histOutputCanvas" width="280" height="160"></canvas>
+    </div>
+
+    <!-- Matriks Kernel & SE -->
+    <div class="info-card">
+      <h3>🔢 Matriks Structuring Element Aktif</h3>
+      <div id="seMatrix" class="matrix-table"></div>
+    </div>
+    <div class="info-card">
+      <h3>🔢 Kernel Sobel (Gx &amp; Gy)</h3>
+      <div class="sobel-kernels">
+        <div><p class="kernel-title">Gx</p><div id="sobelGx" class="matrix-table"></div></div>
+        <div><p class="kernel-title">Gy</p><div id="sobelGy" class="matrix-table"></div></div>
+      </div>
+    </div>
+
+    <!-- Kartu Hasil Analisis -->
+    <div class="info-card analysis-card">
+      <h3>🧪 Kartu Hasil Analisis AgroHue</h3>
+      <table class="analysis-table">
+        <tr><td>Estimasi Kematangan Dominan</td><td id="statRipeness">–</td></tr>
+        <tr><td>Persentase Area Buah Terdeteksi</td><td id="statArea">–</td></tr>
+        <tr><td>Indeks Cacat / Ketidakrataan Permukaan</td><td id="statDefect">–</td></tr>
+        <tr><td>Status Kualitas Permukaan</td><td id="statQuality">–</td></tr>
+        <tr><td>Rentang HSV Aktif</td><td id="statHsv">–</td></tr>
+        <tr><td>Ambang Sobel Aktif</td><td id="statSobel">–</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <p>AgroHue © 2026 — UAP PCD · Pipeline: RGB→HSV Thresholding → Opening/Closing → Sobel Gx/Gy → Histogram</p>
+  </footer>
+
+  <!-- Semua script lokal, tanpa library eksternal -->
+  <script src="js/core/imageBuffer.js"></script>
+  <script src="js/modules/preprocessing.js"></script>
+  <script src="js/modules/hsvSegmentation.js"></script>
+  <script src="js/modules/morphology.js"></script>
+  <script src="js/modules/edgeSobel.js"></script>
+  <script src="js/modules/histogram.js"></script>
+  <script src="js/core/pipeline.js"></script>
+  <script src="js/ui/controls.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
