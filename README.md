@@ -40,7 +40,8 @@ Ketentuan UAP mensyaratkan minimal **3 dari 8 modul praktikum**. **AgroHue** men
 ---
 
 ## 3. Alur Pipeline & Workflow Pemrosesan Citra
-
+Workflow interaktif :
+![Alur Kerja Proyek](./workflow-agrohue.svg)
 Setiap perubahan parameter atau unggahan citra baru mengeksekusi alur *pipeline* berikut secara berurutan:
 
 ```text
